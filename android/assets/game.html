@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>مچ رهبران جهان</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Tahoma,"Segoe UI",system-ui,sans-serif;
+    background:linear-gradient(160deg,#141e30 0%,#243b55 55%,#3a2c5a 100%);
+    color:#fff;min-height:100vh;overflow-x:hidden;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:14px 12px 28px}
+  .screen{display:none}
+  .screen.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h1.title{font-size:34px;margin:18px 0 4px;text-align:center;text-shadow:0 3px 12px rgba(0,0,0,.5)}
+  .subtitle{text-align:center;color:#cfd8ff;margin:0 0 16px;font-size:14px}
+  .card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+    border-radius:18px;padding:16px;margin:12px 0;backdrop-filter:blur(4px)}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 14px;margin:10px 0;
+    font-family:inherit;font-size:18px;font-weight:700;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,#4361ee,#7209b7);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .btn:active{transform:scale(.98)}
+  .btn.green{background:linear-gradient(135deg,#2a9d8f,#1d7874)}
+  .btn.orange{background:linear-gradient(135deg,#f4a261,#e76f51)}
+  .btn.pink{background:linear-gradient(135deg,#ef476f,#c9184a)}
+  .btn.ghost{background:rgba(255,255,255,.12);box-shadow:none;font-size:15px;padding:12px}
+  .btn.small{width:auto;display:inline-block;padding:9px 16px;font-size:14px;margin:4px}
+  .btn:disabled{opacity:.45}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .coinbox{display:inline-flex;align-items:center;gap:7px;background:rgba(0,0,0,.35);
+    border:1px solid rgba(255,183,3,.6);border-radius:999px;padding:5px 14px 5px 8px;font-weight:700;font-size:17px}
+  .coin{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ffd60a,#f77f00);color:#7a3b00;font-weight:900;
+    font-size:15px;border:2px solid #ffb703;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+  .progressline{text-align:center;color:#ffe8a3;font-weight:700;margin:6px 0}
+  .leadersrow{display:flex;justify-content:center;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
+  .leadersrow figure{margin:0;text-align:center;width:15%;min-width:52px}
+  .leadersrow img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:3px solid #fff;display:block}
+  .leadersrow figcaption{font-size:11px;margin-top:3px;color:#e6ebff}
+  /* ---------- board ---------- */
+  .hud{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .hudbox{background:rgba(0,0,0,.35);border-radius:12px;padding:6px 12px;text-align:center;min-width:74px}
+  .hudbox .lab{font-size:11px;color:#bcd0ff}
+  .hudbox .val{font-size:20px;font-weight:800;line-height:1.2}
+  .objectives{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+  .objchip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px 4px 6px;font-size:13px;font-weight:700}
+  .objchip.done{background:rgba(42,157,143,.45);border-color:#2a9d8f}
+  .objchip img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+  .objchip svg{width:22px;height:22px}
+  #board{
+    display:grid;grid-template-columns:repeat(8,1fr);gap:4px;
+    width:min(96vw,480px);aspect-ratio:1;margin:0 auto;
+    background:rgba(0,0,0,.4);padding:6px;border-radius:16px;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .cell{position:relative;border-radius:22%;overflow:hidden;cursor:pointer;
+    border:2px solid rgba(255,255,255,.25);transition:transform .15s ease,opacity .2s ease}
+  .cell img.face{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+  .cell.selected{outline:3px solid #ffd60a;outline-offset:-3px;transform:scale(1.08);z-index:2}
+  .cell.hint{animation:hintpulse .45s ease-in-out infinite alternate;outline:3px solid #06d6a0;outline-offset:-3px;z-index:2}
+  @keyframes hintpulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+  .cell.clearing{transform:scale(.1) rotate(25deg);opacity:0}
+  .cell.shake{animation:shake .3s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .cell.spawn{animation:spawn .25s ease}
+  @keyframes spawn{from{transform:translateY(-40%) scale(.6);opacity:.3}to{transform:none;opacity:1}}
+  .cell.orb{background:radial-gradient(circle at 50% 40%,#3a506b,#0b132b);display:flex;align-items:center;justify-content:center}
+  .cell.orb svg{width:82%;height:82%;animation:spinSlow 9s linear infinite}
+  @keyframes spinSlow{to{transform:rotate(360deg)}}
+  .badge{position:absolute;width:44%;height:44%;border-radius:50%;background:rgba(255,255,255,.94);
+    display:flex;align-items:center;justify-content:center;pointer-events:none;
+    box-shadow:0 2px 6px rgba(0,0,0,.45);z-index:3}
+  .badge svg{width:82%;height:82%}
+  .badge.special{top:2px;inset-inline-start:2px;border:2px solid #ffd60a}
+  .badge.target{bottom:2px;inset-inline-end:2px;border:2px solid #e63946}
+  .badge .hp{position:absolute;bottom:-5px;inset-inline-start:-5px;background:#e63946;color:#fff;
+    border-radius:50%;width:16px;height:16px;font-size:11px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;border:1.5px solid #fff}
+  /* ---------- boosters ---------- */
+  .boosterbar{display:flex;gap:6px;justify-content:space-between;margin:12px auto 4px;width:min(96vw,480px)}
+  .booster{flex:1;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.22);border-radius:14px;
+    color:#fff;font-family:inherit;padding:7px 2px 5px;cursor:pointer;text-align:center;position:relative}
+  .booster svg{width:26px;height:26px;display:block;margin:0 auto 2px}
+  .booster .bname{font-size:10.5px;font-weight:700;line-height:1.25;display:block}
+  .booster .bcount{position:absolute;top:-7px;inset-inline-end:-4px;background:#ffd60a;color:#5c3d00;
+    border-radius:999px;min-width:21px;height:21px;font-size:12px;font-weight:900;
+    display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0 4px}
+  .booster.armed{border-color:#ffd60a;background:rgba(255,214,10,.28);transform:scale(1.06)}
+  .booster.empty{opacity:.42}
+  .booster:active{transform:scale(.96)}
+  .gametools{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  /* ---------- level select ---------- */
+  .levelgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:12px}
+  .lvl{border:0;border-radius:14px;padding:10px 2px 7px;font-family:inherit;color:#fff;cursor:pointer;
+    background:linear-gradient(150deg,#4361ee,#7209b7);font-size:17px;font-weight:800;min-height:62px}
+  .lvl .stars{display:block;font-size:12px;color:#ffd60a;letter-spacing:2px;margin-top:2px}
+  .lvl.locked{background:rgba(255,255,255,.1);color:#8fa3c8;cursor:not-allowed}
+  .lvl.chapterend{outline:2px solid #ffd60a}
+  /* ---------- shop ---------- */
+  .shoprow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:11px 13px;margin:9px 0}
+  .shoprow svg{width:36px;height:36px;flex:none}
+  .shoprow .grow{flex:1}
+  .shoprow .sname{font-weight:800;font-size:16px}
+  .shoprow .sdesc{font-size:12.5px;color:#cfd8ff;margin-top:2px;line-height:1.7}
+  .buybtn{border:0;border-radius:11px;padding:10px 13px;font-family:inherit;font-weight:800;cursor:pointer;
+    background:linear-gradient(135deg,#ffb703,#f77f00);color:#4d2c00;font-size:14px;white-space:nowrap}
+  .buybtn:active{transform:scale(.96)}
+  .note{font-size:13px;line-height:2;color:#e6ebff}
+  /* ---------- modal & toast ---------- */
+  #modalBack{position:fixed;inset:0;background:rgba(5,8,20,.72);display:none;
+    align-items:center;justify-content:center;z-index:50;padding:18px}
+  #modalBack.show{display:flex}
+  #modal{background:linear-gradient(165deg,#26355e,#3a2c5a);border:1px solid rgba(255,255,255,.3);
+    border-radius:20px;padding:24px 20px;max-width:400px;width:100%;text-align:center;
+    box-shadow:0 18px 50px rgba(0,0,0,.6);animation:pop .25s ease;max-height:88vh;overflow:auto}
+  @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  #modal h2{margin:0 0 10px;font-size:26px}
+  #modal .body{line-height:2;font-size:15.5px}
+  #modal .bigstars{font-size:44px;color:#ffd60a;letter-spacing:8px;text-shadow:0 3px 10px rgba(0,0,0,.5)}
+  #modal .bigstars .off{color:rgba(255,255,255,.25)}
+  #toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:rgba(10,14,30,.94);color:#fff;border:1px solid rgba(255,255,255,.35);
+    padding:11px 20px;border-radius:999px;font-size:14.5px;font-weight:700;z-index:60;
+    opacity:0;pointer-events:none;transition:all .25s ease;max-width:92vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%)}
+  .center{text-align:center}
+  .muted{color:#bcd0ff;font-size:13px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HOME ================= -->
+  <section id="screen-home" class="screen active">
+    <div class="topbar">
+      <span class="coinbox"><span id="homeCoins">۰</span><span class="coin">₿</span></span>
+      <button class="btn ghost small" id="btnSound">صدا: روشن</button>
+    </div>
+    <h1 class="title">مچ رهبران جهان</h1>
+    <p class="subtitle">رهبران هم‌رنگ را کنار هم بچین، هدف‌ها را نابود کن و فصل‌ها را فتح کن!</p>
+    <div class="leadersrow" id="homeLeaders"></div>
+    <p class="progressline" id="homeProgress"></p>
+    <button class="btn green" id="btnContinue">مرحله‌ای</button>
+    <button class="btn" id="btnLevels">انتخاب مرحله</button>
+    <button class="btn orange" id="btnEndless">بی‌پایان</button>
+    <button class="btn pink" id="btnShop">فروشگاه</button>
+    <button class="btn ghost" id="btnUpdate">بررسی به‌روزرسانی</button>
+    <div class="card">
+      <div class="note">
+        <b>راهنمای سریع:</b><br>
+        چهار رهبر هم‌رنگ در یک ردیف = <b>هواپیما</b> (کل سطر یا ستون را پاک می‌کند).<br>
+        چیدمان L یا T = <b>موشک</b> (به دو هدف ضربه می‌زند).<br>
+        پنج رهبر هم‌رنگ = <b>گوی سازمان ملل</b> (همه رهبران یک رنگ را پاک می‌کند).<br>
+        مین، پرچم، برج مخابراتی و بمب اتم با پاک‌شدن خانه خودشان یا خانه کناری آسیب می‌بینند.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LEVEL SELECT ================= -->
+  <section id="screen-levels" class="screen">
+    <div class="topbar">
+      <button class="btn ghost small" data-go="home">بازگشت</button>
+      <span class="coinbox"><span class="coinsVal">۰</span><span class="coin">₿</span></span>
+    </div>
+    <h1 class="title" style="font-size:27px">انتخاب مرحله</h1>
+    <p class="subtitle">هر فصل ۲۰ مرحله دارد؛ پایان هر فصل جایزه ویژه می‌گیری.</p>
+    <div class="levelgrid" id="levelGrid"></div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="screen-game" class="screen">
+    <div class="hud">
+      <div class="hudbox"><div class="lab" id="hudModeLab">مرحله</div><div class="val" id="hudLevel">۱</div></div>
+      <div class="hudbox"><div class="lab">حرکت</div><div class="val" id="hudMoves">۰</div></div>
+      <div class="hudbox"><div class="lab">امتیاز</div><div class="val" id="hudScore">۰</div></div>
+      <span class="coinbox"><span class="coinsVal">۰</span><span class="coin">₿</span></span>
+    </div>
+    <div class="objectives" id="objectives"></div>
+    <div id="board"></div>
+    <div class="boosterbar" id="boosterBar"></div>
+    <div class="gametools">
+      <button class="btn ghost small" id="btnHint">راهنما</button>
+      <button class="btn ghost small" id="btnRestart">شروع دوباره</button>
+      <button class="btn ghost small" id="btnQuit">خروج به خانه</button>
+    </div>
+    <p class="muted center" id="boosterHint"></p>
+  </section>
+
+  <!-- ================= SHOP ================= -->
+  <section id="screen-shop" class="screen">
+    <div class="topbar">
+      <button class="btn ghost small" data-go="home">بازگشت</button>
+      <span class="coinbox"><span class="coinsVal">۰</span><span class="coin">₿</span></span>
+    </div>
+    <h1 class="title" style="font-size:27px">فروشگاه</h1>
+    <p class="subtitle">تقویت‌کننده‌ها را با سکه بخر؛ سکه از بردن مرحله‌ها به دست می‌آید.</p>
+    <div id="shopBoosters"></div>
+    <div class="card">
+      <div class="sname" style="font-weight:800;font-size:17px">خرید سکه و بسته تقویت‌کننده</div>
+      <p class="note">پرداخت از طریق مایکت انجام می‌شود.</p>
+      <button class="btn orange" data-buy="coins_100">۱۰۰ سکه — پرداخت مایکت — به‌زودی</button>
+      <button class="btn orange" data-buy="coins_500">۵۰۰ سکه — پرداخت مایکت — به‌زودی</button>
+      <button class="btn pink" data-buy="boosters_pack">بسته تقویت‌کننده — پرداخت مایکت — به‌زودی</button>
+    </div>
+    <div class="card">
+      <p class="note"><b>پاداش نصب از مایکت:</b> اگر بازی را از مایکت نصب کرده باشی، در اولین اجرا
+      ۱۰۰ سکه و از هر تقویت‌کننده یکی هدیه می‌گیری.</p>
+    </div>
+  </section>
+</div>
+
+<div id="modalBack"><div id="modal"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   مچ رهبران جهان — منطق بازی (تک‌فایل، بدون منبع خارجی)
+   ============================================================ */
+var HAS_DOM = (typeof document !== "undefined");
+var SIZE = 8, CELLS = 64;
+
+var LEADERS = [
+  {name:"ترامپ",       img:"img/trump.jpg",   color:"#e63946"},
+  {name:"پوتین",       img:"img/putin.jpg",   color:"#4361ee"},
+  {name:"شی جین‌پینگ", img:"img/xi.jpg",      color:"#f4a261"},
+  {name:"مودی",        img:"img/modi.jpg",    color:"#2a9d8f"},
+  {name:"مکرون",       img:"img/macron.jpg",  color:"#9b5de5"},
+  {name:"اردوغان",     img:"img/erdogan.jpg", color:"#ef476f"}
+];
+var TARGETS = {
+  mine:  {name:"مین",           hp:1},
+  flag:  {name:"پرچم",          hp:1},
+  tower: {name:"برج مخابراتی",  hp:2},
+  bomb:  {name:"بمب اتم",       hp:3}
+};
+var BOOSTERS = {
+  hand:    {name:"دست آزاد",    price:80,  desc:"جابه‌جایی بعدی رایگان است و بدون جور شدن هم قبول می‌شود."},
+  target:  {name:"نشانه‌گیر",   price:100, desc:"روی یک خانه بزن تا رایگان منفجر شود؛ برای فعال‌کردن مهره ویژه عالی است."},
+  hammer:  {name:"چکش",         price:60,  desc:"یک مهره را بدون مصرف حرکت حذف می‌کند."},
+  shuffle: {name:"بر زدن صفحه", price:70,  desc:"همه مهره‌های صفحه را دوباره می‌چیند."},
+  moves:   {name:"+۵ حرکت",     price:90,  desc:"پنج حرکت به حرکت‌های این مرحله اضافه می‌کند."}
+};
+
+/* ---------- آیکن‌های SVG داخلی ---------- */
+function svgIcon(kind){
+  var p = {
+    mine:'<circle cx="50" cy="56" r="26" fill="#343a40"/><g stroke="#343a40" stroke-width="9" stroke-linecap="round"><path d="M50 12v14M50 86v8M14 56h10M76 56h10M25 31l8 8M67 73l8 8M75 31l-8 8M33 73l-8 8"/></g><circle cx="42" cy="48" r="7" fill="#adb5bd"/>',
+    flag:'<path d="M30 92V10" stroke="#5a4632" stroke-width="8" stroke-linecap="round"/><path d="M30 12h46l-13 15 13 15H30z" fill="#e63946"/>',
+    tower:'<path d="M50 8v16" stroke="#343a40" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="30" r="8" fill="#e63946"/><path d="M50 38 30 92M50 38l20 54M38 66h24M43 52h14M34 80h32" stroke="#343a40" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M28 18a30 30 0 0 1 44 0M20 8a44 44 0 0 1 60 0" stroke="#4361ee" stroke-width="6" fill="none" stroke-linecap="round"/>',
+    bomb:'<ellipse cx="50" cy="58" rx="24" ry="32" fill="#212529"/><path d="M38 34c4-10 20-10 24 0" fill="#495057"/><path d="M50 44v34M34 61h32" stroke="#ffd60a" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="61" r="7" fill="#ffd60a"/><path d="M36 88l-8 8M64 88l8 8" stroke="#212529" stroke-width="8" stroke-linecap="round"/>',
+    plane:'<path d="M50 6c6 10 8 22 8 34l30 20v12l-30-9v17l9 8v8l-17-5-17 5v-8l9-8V63l-30 9V60l30-20c0-12 2-24 8-34z" fill="#1976d2"/>',
+    missile:'<path d="M50 4c12 14 16 30 16 48l14 22-16-6c-3 8-8 14-14 18-6-4-11-10-14-18l-16 6 14-22c0-18 4-34 16-48z" fill="#e63946"/><circle cx="50" cy="40" r="9" fill="#caf0f8" stroke="#fff" stroke-width="3"/><path d="M42 86c2 8 14 8 16 0l-8 10z" fill="#f77f00"/>',
+    un:'<circle cx="50" cy="50" r="38" fill="#4dabf7"/><ellipse cx="50" cy="50" rx="17" ry="38" fill="none" stroke="#e7f5ff" stroke-width="4"/><path d="M12 50h76M20 28h60M20 72h60" stroke="#e7f5ff" stroke-width="4" fill="none"/><path d="M50 12v76" stroke="#e7f5ff" stroke-width="4"/>',
+    hand:'<path d="M34 88V44a7 7 0 0 1 14 0V30a7 7 0 0 1 14 0v-4a7 7 0 0 1 14 0v30c0 20-12 32-28 32S26 78 22 62l-6-22c-2-8 9-12 14-5l4 6z" fill="#f4a261"/>',
+    target:'<circle cx="50" cy="50" r="36" fill="none" stroke="#e63946" stroke-width="9"/><circle cx="50" cy="50" r="19" fill="none" stroke="#e63946" stroke-width="8"/><circle cx="50" cy="50" r="6" fill="#e63946"/><path d="M50 4v16M50 80v16M4 50h16M80 50h16" stroke="#e63946" stroke-width="8" stroke-linecap="round"/>',
+    hammer:'<path d="M58 12l26 26-14 14-26-26z" fill="#868e96"/><path d="M52 44 20 82a9 9 0 0 1-13-13l38-32z" fill="#b08968"/><path d="M70 6l24 24-8 8-24-24z" fill="#495057"/>',
+    shuffle:'<path d="M14 30h16c18 0 22 40 40 40h16M14 70h16c8 0 13-8 18-17M52 47c5-9 10-17 18-17h16" stroke="#2a9d8f" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M76 16l14 14-14 14M76 56l14 14-14 14" stroke="#2a9d8f" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    moves:'<text x="50" y="68" font-size="52" font-weight="900" text-anchor="middle" fill="#ffd60a" font-family="Tahoma,sans-serif">+۵</text>'
+  };
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">' + (p[kind] || "") + "</svg>";
+}
+
+/* ---------- ابزار ---------- */
+function $(id){ return document.getElementById(id); }
+function toFa(n){
+  if (n === Infinity) return "∞";
+  return String(Math.round(n)).replace(/\d/g, function(d){ return "۰۱۲۳۴۵۶۷۸۹"[d]; });
+}
+function rnd(n){ return Math.floor(Math.random() * n); }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function idx(r,c){ return r * SIZE + c; }
+function rowOf(i){ return Math.floor(i / SIZE); }
+function colOf(i){ return i % SIZE; }
+function adjacent(a,b){
+  return Math.abs(rowOf(a)-rowOf(b)) + Math.abs(colOf(a)-colOf(b)) === 1;
+}
+function neighbors(i){
+  var r=rowOf(i), c=colOf(i), out=[];
+  if (r>0) out.push(i-SIZE); if (r<SIZE-1) out.push(i+SIZE);
+  if (c>0) out.push(i-1);    if (c<SIZE-1) out.push(i+1);
+  return out;
+}
+
+/* ---------- پل بومی اندروید (همه فراخوانی‌ها محافظت‌شده) ---------- */
+function bridge(){
+  try {
+    if (typeof window !== "undefined" && window.AndroidGame) return window.AndroidGame;
+  } catch(e){}
+  return null;
+}
+function nativeVibrate(ms){
+  var b = bridge();
+  try { if (b && b.vibrate) b.vibrate(ms); } catch(e){}
+  try { if (navigator && navigator.vibrate) navigator.vibrate(ms); } catch(e){}
+}
+function nativeInstaller(){
+  var b = bridge();
+  try { if (b && b.installerPackage) return String(b.installerPackage() || ""); } catch(e){}
+  return "";
+}
+function nativeCheckUpdate(){
+  var b = bridge();
+  try {
+    if (b && b.checkUpdate) { b.checkUpdate(true); return; }
+  } catch(e){}
+  toast("بررسی به‌روزرسانی فقط در نسخه اندروید فعال است.");
+}
+function nativeBuy(productId){
+  var b = bridge();
+  try {
+    if (b && b.buyProduct) { b.buyProduct(productId); return; }
+  } catch(e){}
+  toast("پرداخت مایکت به‌زودی فعال می‌شود");
+}
+
+/* ---------- صدا ---------- */
+var audioCtx = null;
+function beep(freq, dur, type){
+  if (!state.sound || !HAS_DOM) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.12));
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + (dur || 0.12));
+  } catch(e){}
+}
+function sndMatch(combo){ beep(520 + combo * 90, 0.13, "triangle"); setTimeout(function(){ beep(780 + combo * 90, 0.12, "triangle"); }, 60); }
+function sndSpecial(){ beep(220, 0.3, "sawtooth"); setTimeout(function(){ beep(880, 0.25, "square"); }, 90); }
+function sndBad(){ beep(160, 0.16, "square"); }
+function sndWin(){ [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){ beep(f,0.22,"triangle"); }, i*130); }); }
+
+/* ---------- وضعیت ذخیره‌شده ---------- */
+var SAVE_KEY = "leadersMatchV1";
+function defaultState(){
+  return {
+    unlockedLevel: 1, stars: {}, coins: 50,
+    boosters: {hand:2, target:2, hammer:2, shuffle:2, moves:2},
+    endlessBest: 0, myketRewardClaimed: false, sound: true
+  };
+}
+var state = loadState();
+function loadState(){
+  var d = defaultState();
+  try {
+    if (typeof localStorage === "undefined") return d;
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return d;
+    var s = JSON.parse(raw);
+    for (var k in d) if (s[k] === undefined) s[k] = d[k];
+    for (var b in d.boosters) if (s.boosters[b] === undefined) s.boosters[b] = d.boosters[b];
+    return s;
+  } catch(e){ return d; }
+}
+function save(){
+  try {
+    if (typeof localStorage !== "undefined")
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch(e){}
+}
+
+/* ---------- پارامتر مرحله‌ها ---------- */
+/* جدول طراحی‌شده ۱ تا ۲۰: [حرکت, امتیاز هدف, تعداد رهبر, رهبر جمع‌کردنی(-۱=هیچ), تعداد جمع, نوع هدف, تعداد هدف] */
+var LEVEL_TABLE = [
+  [28,4800,5, 0,10,"",0],       [28,5700,5, 1,12,"",0],
+  [27,6100,5,-1, 0,"flag",3],   [27,6800,5, 2,14,"flag",3],
+  [27,7600,5, 3,14,"mine",4],   [26,8200,6, 4,15,"mine",4],
+  [26,8800,6,-1, 0,"tower",3],  [26,9500,6, 5,15,"tower",3],
+  [25,10100,6, 0,16,"flag",6],  [25,10700,6, 1,16,"bomb",2],
+  [25,11400,6, 2,17,"mine",7],  [24,12000,6, 3,17,"tower",5],
+  [24,12600,6,-1, 0,"bomb",3],  [24,13300,6, 4,18,"flag",8],
+  [24,13900,6, 5,18,"mine",8],  [23,14500,6, 0,19,"tower",6],
+  [23,15200,6, 1,19,"bomb",4],  [23,15800,6, 2,20,"flag",10],
+  [22,16600,6, 3,20,"mine",10], [22,17500,6, 4,22,"bomb",5]
+];
+function levelParams(level){
+  var p;
+  if (level <= 20) {
+    var t = LEVEL_TABLE[level - 1];
+    p = {moves:t[0], score:t[1], leaders:t[2], collectLeader:t[3],
+         collectNeed:t[4], targetKind:t[5], targetNeed:t[6]};
+  } else {
+    /* فرمول رویه‌ای مرحله ۲۱ به بعد */
+    var n = level - 20, kinds = ["flag","mine","tower","bomb"];
+    p = {
+      moves: Math.max(20, 24 - Math.floor(n / 40)),
+      score: 17500 + n * 850,
+      leaders: 6,
+      collectLeader: level % 6,
+      collectNeed: Math.min(34, 20 + Math.floor(n / 2)),
+      targetKind: kinds[level % 4],
+      targetNeed: Math.min(14, 6 + Math.floor(n / 3))
+    };
+  }
+  p.level = level;
+  p.chapter = Math.ceil(level / 20);
+  p.objectives = [{kind:"score", need:p.score, have:0}];
+  if (p.collectLeader >= 0 && p.collectNeed > 0)
+    p.objectives.push({kind:"collect", leader:p.collectLeader, need:p.collectNeed, have:0});
+  if (p.targetKind && p.targetNeed > 0)
+    p.objectives.push({kind:"destroy", targetKind:p.targetKind, need:p.targetNeed, have:0});
+  return p;
+}
+
+/* ---------- وضعیت بازی جاری ---------- */
+var game = null;
+function newGame(mode, level){
+  var params = (mode === "endless")
+    ? {level:0, chapter:0, moves:Infinity, score:0, leaders:6, objectives:[]}
+    : levelParams(level);
+  return {
+    mode: mode, level: level || 0, params: params,
+    board: [], moves: params.moves, score: 0,
+    objectives: JSON.parse(JSON.stringify(params.objectives)),
+    selected: -1, hintCells: [], busy: false,
+    boosterMode: null, lastSwap: [], over: false, combo: 0
+  };
+}
+function randomType(){ return rnd(game.params.leaders); }
+function makeTile(type){ return {type:type, special:null}; }
+
+function initBoard(){
+  game.board = [];
+  for (var i = 0; i < CELLS; i++) game.board.push({tile:null, target:null});
+  fillFreshTypes();
+  spawnInitialTargets();
+}
+function fillFreshTypes(){
+  /* چیدمان بدون جور آماده ولی با دست‌کم یک حرکت ممکن */
+  for (var attempt = 0; attempt < 200; attempt++) {
+    for (var r = 0; r < SIZE; r++) for (var c = 0; c < SIZE; c++) {
+      var t;
+      do { t = randomType(); } while (
+        (c >= 2 && game.board[idx(r,c-1)].tile && game.board[idx(r,c-2)].tile &&
+          game.board[idx(r,c-1)].tile.type === t && game.board[idx(r,c-2)].tile.type === t) ||
+        (r >= 2 && game.board[idx(r-1,c)].tile && game.board[idx(r-2,c)].tile &&
+          game.board[idx(r-1,c)].tile.type === t && game.board[idx(r-2,c)].tile.type === t));
+      game.board[idx(r,c)].tile = makeTile(t);
+    }
+    if (findPossibleMove()) return;
+  }
+}
+function spawnTargetsOnRandom(kind, count){
+  var free = [];
+  for (var i = 0; i < CELLS; i++) if (!game.board[i].target) free.push(i);
+  for (var k = 0; k < count && free.length; k++) {
+    var pick = free.splice(rnd(free.length), 1)[0];
+    game.board[pick].target = {kind:kind, hp:TARGETS[kind].hp};
+  }
+}
+function spawnInitialTargets(){
+  if (game.mode === "endless") {
+    var kinds = Object.keys(TARGETS);
+    for (var k = 0; k < 6; k++) spawnTargetsOnRandom(kinds[rnd(kinds.length)], 1);
+    return;
+  }
+  game.objectives.forEach(function(o){
+    /* چند هدف اضافه‌تر از نیاز مأموریت، تا نابودکردن تعداد لازم شدنی باشد */
+    if (o.kind === "destroy")
+      spawnTargetsOnRandom(o.targetKind, Math.min(o.need + 2, 12));
+  });
+}
+function aliveTargetCount(){
+  var n = 0;
+  game.board.forEach(function(cell){ if (cell.target) n++; });
+  return n;
+}
+
+/* ---------- یافتن جورها و حرکت ممکن (منطق خالص) ---------- */
+function typeAt(board, i){
+  var cell = board[i];
+  return (cell && cell.tile) ? cell.tile.type : null;
+}
+function findMatches(board){
+  board = board || game.board;
+  var groups = [], r, c, i, t, len;
+  for (r = 0; r < SIZE; r++) {           /* افقی */
+    c = 0;
+    while (c < SIZE) {
+      t = typeAt(board, idx(r,c)); len = 1;
+      if (t !== null && t >= 0) {
+        while (c + len < SIZE && typeAt(board, idx(r,c+len)) === t) len++;
+        if (len >= 3) {
+          var cells = [];
+          for (i = 0; i < len; i++) cells.push(idx(r,c+i));
+          groups.push({cells:cells, dir:"h", type:t, len:len});
+        }
+      }
+      c += Math.max(1, len);
+    }
+  }
+  for (c = 0; c < SIZE; c++) {           /* عمودی */
+    r = 0;
+    while (r < SIZE) {
+      t = typeAt(board, idx(r,c)); len = 1;
+      if (t !== null && t >= 0) {
+        while (r + len < SIZE && typeAt(board, idx(r+len,c)) === t) len++;
+        if (len >= 3) {
+          var cells2 = [];
+          for (i = 0; i < len; i++) cells2.push(idx(r+i,c));
+          groups.push({cells:cells2, dir:"v", type:t, len:len});
+        }
+      }
+      r += Math.max(1, len);
+    }
+  }
+  return groups;
+}
+function swapTiles(board, a, b){
+  var tmp = board[a].tile; board[a].tile = board[b].tile; board[b].tile = tmp;
+}
+function findPossibleMove(board){
+  board = board || game.board;
+  for (var i = 0; i < CELLS; i++) {
+    if (!board[i].tile) continue;
+    if (board[i].tile.type === -1) {           /* گوی سازمان ملل */
+      var nb = neighbors(i);
+      if (nb.length) return [i, nb[0]];
+    }
+    var dirs = [];
+    if (colOf(i) < SIZE - 1) dirs.push(i + 1);
+    if (rowOf(i) < SIZE - 1) dirs.push(i + SIZE);
+    for (var d = 0; d < dirs.length; d++) {
+      var j = dirs[d];
+      if (!board[j].tile) continue;
+      if (board[j].tile.type === -1) return [i, j];
+      swapTiles(board, i, j);
+      var ok = findMatches(board).length > 0;
+      swapTiles(board, i, j);
+      if (ok) return [i, j];
+    }
+  }
+  return null;
+}
+
+/* ---------- برنامه‌ریزی ساخت مهره ویژه ---------- */
+function planCreations(groups){
+  /* خروجی: Map اندیس خانه -> نوع ویژه ('planeH'|'planeV'|'missile'|'orb') */
+  var creations = {}, usedGroups = {};
+  /* تقاطع L/T: خانه مشترک گروه افقی و عمودی هم‌رنگ */
+  var inH = {}, inV = {};
+  groups.forEach(function(g, gi){
+    g.cells.forEach(function(i){ (g.dir === "h" ? inH : inV)[i] = gi; });
+  });
+  Object.keys(inH).forEach(function(key){
+    var i = +key;
+    if (inV[i] !== undefined && groups[inH[i]].type === groups[inV[i]].type) {
+      var cell = chooseCreationCell(groups[inH[i]].cells.concat(groups[inV[i]].cells), i);
+      creations[cell] = "missile";
+      usedGroups[inH[i]] = true; usedGroups[inV[i]] = true;
+    }
+  });
+  /* پنج‌تایی و چهارتایی، بزرگ‌تر اول */
+  var sorted = groups.map(function(g, gi){ return {g:g, gi:gi}; })
+                     .sort(function(a,b){ return b.g.len - a.g.len; });
+  sorted.forEach(function(item){
+    if (usedGroups[item.gi] || item.g.len < 4) return;
+    var kind = item.g.len >= 5 ? "orb" : (item.g.dir === "h" ? "planeH" : "planeV");
+    creations[chooseCreationCell(item.g.cells, -1)] = kind;
+    usedGroups[item.gi] = true;
+  });
+  return creations;
+}
+function chooseCreationCell(cells, preferred){
+  /* اولویت: خانه جابه‌جاشده، بعد خانه تقاطع/میانی؛ مهره ویژه موجود ترجیحاً فعال شود نه بازنویسی */
+  var candidates = [];
+  game.lastSwap.forEach(function(i){ if (cells.indexOf(i) >= 0) candidates.push(i); });
+  if (preferred >= 0) candidates.push(preferred);
+  candidates.push(cells[Math.floor(cells.length / 2)]);
+  candidates = candidates.concat(cells);
+  for (var k = 0; k < candidates.length; k++) {
+    var cell = game.board[candidates[k]];
+    if (cell.tile && !cell.tile.special) return candidates[k];
+  }
+  return candidates[0];
+}
+
+/* ---------- گسترش پاک‌سازی با مهره‌های ویژه (زنجیره‌ای، هر ویژه یک‌بار در هر موج) ---------- */
+function expandClears(clearSet, protectedSet){
+  var triggered = {}, queue = [];
+  Object.keys(clearSet).forEach(function(k){ queue.push(+k); });
+  function addCell(i){
+    if (protectedSet[i] || clearSet[i]) return;
+    clearSet[i] = true; queue.push(i);
+  }
+  while (queue.length) {
+    var i = queue.shift();
+    if (triggered[i]) continue;
+    var tile = game.board[i].tile;
+    if (!tile || !tile.special) continue;
+    triggered[i] = true;
+    if (tile.special === "planeH") {
+      for (var c = 0; c < SIZE; c++) addCell(idx(rowOf(i), c));
+    } else if (tile.special === "planeV") {
+      for (var r = 0; r < SIZE; r++) addCell(idx(r, colOf(i)));
+    } else if (tile.special === "orb") {
+      for (var dr = -3; dr <= 3; dr++) for (var dc = -3; dc <= 3; dc++) {
+        var rr = rowOf(i) + dr, cc = colOf(i) + dc;
+        if (rr >= 0 && rr < SIZE && cc >= 0 && cc < SIZE) addCell(idx(rr, cc));
+      }
+    } else if (tile.special === "missile") {
+      missileTargets(clearSet, protectedSet).forEach(addCell);
+    }
+  }
+  return clearSet;
+}
+function missileTargets(clearSet, protectedSet){
+  /* دو هدف زنده (ترجیحاً هدف‌های مأموریت)، وگرنه خانه تصادفی */
+  var objectiveKinds = {};
+  game.objectives.forEach(function(o){ if (o.kind === "destroy") objectiveKinds[o.targetKind] = true; });
+  var preferred = [], others = [], plain = [];
+  for (var i = 0; i < CELLS; i++) {
+    if (clearSet[i] || protectedSet[i] || !game.board[i].tile) continue;
+    if (game.board[i].target) {
+      (objectiveKinds[game.board[i].target.kind] || game.mode === "endless"
+        ? preferred : others).push(i);
+    } else plain.push(i);
+  }
+  function take(arr, n){
+    var out = [];
+    while (out.length < n && arr.length) out.push(arr.splice(rnd(arr.length), 1)[0]);
+    return out;
+  }
+  var picks = take(preferred, 2);
+  if (picks.length < 2) picks = picks.concat(take(others, 2 - picks.length));
+  if (picks.length < 2) picks = picks.concat(take(plain, 2 - picks.length));
+  return picks;
+}
+
+/* ---------- اعمال یک موج پاک‌سازی ---------- */
+function applyWave(clearSet, creations, combo){
+  var mult = 1 + (combo - 1) * 0.5;
+  var gained = 0;
+  /* آسیب به هدف‌ها: خانه پاک‌شده یا همسایه پاک‌شده، یک‌بار در هر موج */
+  var damaged = {};
+  Object.keys(clearSet).forEach(function(k){
+    var i = +k;
+    if (game.board[i].target) damaged[i] = true;
+    neighbors(i).forEach(function(n){ if (game.board[n].target) damaged[n] = true; });
+  });
+  /* امتیاز و جمع‌کردن رهبر */
+  Object.keys(clearSet).forEach(function(k){
+    var tile = game.board[+k].tile;
+    if (!tile) return;
+    gained += Math.round((tile.type === -1 ? 300 : 100) * mult);
+    if (tile.type >= 0) {
+      game.objectives.forEach(function(o){
+        if (o.kind === "collect" && o.leader === tile.type && o.have < o.need) o.have++;
+      });
+    }
+  });
+  game.score += gained;
+  /* ساخت مهره‌های ویژه */
+  Object.keys(creations).forEach(function(k){
+    var i = +k, kind = creations[k];
+    if (kind === "orb") game.board[i].tile = {type:-1, special:"orb"};
+    else if (game.board[i].tile) game.board[i].tile.special = kind;
+    gained += 0;
+  });
+  /* پاک‌کردن مهره‌ها (هدف روی خانه می‌ماند تا نابود شود) */
+  Object.keys(clearSet).forEach(function(k){
+    game.board[+k].tile = null;
+  });
+  /* آسیب و نابودی هدف‌ها */
+  Object.keys(damaged).forEach(function(k){
+    var cell = game.board[+k];
+    if (!cell.target) return;
+    cell.target.hp -= 1;
+    if (cell.target.hp <= 0) {
+      var kind = cell.target.kind;
+      cell.target = null;
+      game.score += 150;
+      game.objectives.forEach(function(o){
+        if (o.kind === "destroy" && o.targetKind === kind && o.have < o.need) o.have++;
+      });
+    }
+  });
+  /* گرانش و پر کردن */
+  for (var c = 0; c < SIZE; c++) {
+    var stack = [];
+    for (var r = SIZE - 1; r >= 0; r--)
+      if (game.board[idx(r,c)].tile) stack.push(game.board[idx(r,c)].tile);
+    for (r = SIZE - 1; r >= 0; r--)
+      game.board[idx(r,c)].tile = stack.length ? stack.shift() : makeTile(randomType());
+  }
+  return gained;
+}
+
+/* ---------- حل کامل صفحه (آبشارها و کمبو) ---------- */
+async function resolveWaves(initialClear){
+  var combo = 0;
+  while (true) {
+    var clearSet = {}, creations = {};
+    if (initialClear) {
+      clearSet = initialClear; initialClear = null;
+    } else {
+      var groups = findMatches();
+      if (!groups.length) break;
+      creations = planCreations(groups);
+      groups.forEach(function(g){
+        g.cells.forEach(function(i){ if (!creations[i]) clearSet[i] = true; });
+      });
+    }
+    var protectedSet = {};
+    Object.keys(creations).forEach(function(k){ protectedSet[k] = true; });
+    var beforeSpecial = Object.keys(clearSet).some(function(k){
+      var t = game.board[+k].tile; return t && t.special;
+    });
+    expandClears(clearSet, protectedSet);
+    combo++;
+    game.combo = combo;
+    if (HAS_DOM) {
+      renderBoard(Object.keys(clearSet).map(Number));
+      if (beforeSpecial) { sndSpecial(); nativeVibrate(90); }
+      else { sndMatch(combo); nativeVibrate(35); }
+      await sleep(240);
+    }
+    applyWave(clearSet, creations, combo);
+    syncScoreObjective();
+    if (HAS_DOM) { renderBoard(); renderHUD(); await sleep(150); }
+  }
+  game.combo = 0;
+  return combo;
+}
+function syncScoreObjective(){
+  game.objectives.forEach(function(o){
+    if (o.kind === "score") o.have = Math.min(game.score, o.need);
+  });
+  if (game.mode === "endless" && game.score > state.endlessBest) {
+    state.endlessBest = game.score; save();
+  }
+}
+function objectivesDone(){
+  return game.objectives.every(function(o){ return o.have >= o.need; });
+}
+
+async function finishTurn(){
+  if (game.mode === "endless") {
+    var kinds = Object.keys(TARGETS);
+    while (aliveTargetCount() < 5) spawnTargetsOnRandom(kinds[rnd(kinds.length)], 1);
+    renderBoard();
+  }
+  if (game.mode === "level" && objectivesDone()) { await winLevel(); return; }
+  if (game.mode === "level" && game.moves <= 0) { loseLevel(); return; }
+  if (!findPossibleMove()) {
+    toast("حرکت ممکنی نیست؛ صفحه بر زده شد.");
+    shuffleBoard();
+    renderBoard();
+  }
+  renderHUD();
+}
+
+function shuffleBoard(){
+  var positions = [], tiles = [];
+  for (var i = 0; i < CELLS; i++) {
+    var t = game.board[i].tile;
+    if (t && t.type >= 0) { positions.push(i); tiles.push(t); }
+  }
+  for (var attempt = 0; attempt < 300; attempt++) {
+    for (var k = tiles.length - 1; k > 0; k--) {
+      var j = rnd(k + 1), tmp = tiles[k]; tiles[k] = tiles[j]; tiles[j] = tmp;
+    }
+    positions.forEach(function(pos, n){ game.board[pos].tile = tiles[n]; });
+    if (!findMatches().length && findPossibleMove()) return;
+  }
+  fillFreshTypes(); /* راه آخر: چیدمان تازه (هدف‌ها سر جایشان می‌مانند) */
+}
+
+/* ---------- جابه‌جایی ---------- */
+async function trySwap(a, b){
+  if (!game || game.busy || game.over || !adjacent(a, b)) return false;
+  if (!game.board[a].tile || !game.board[b].tile) return false;
+  var freeHand = (game.boosterMode === "hand");
+  game.busy = true; game.selected = -1; game.hintCells = [];
+  game.lastSwap = [a, b];
+  var ta = game.board[a].tile, tb = game.board[b].tile;
+
+  if (ta.type === -1 || tb.type === -1) {          /* گوی سازمان ملل */
+    var orbIdx = ta.type === -1 ? a : b;
+    var other = ta.type === -1 ? tb : ta;
+    var clearSet = {};
+    clearSet[orbIdx] = true;
+    if (other.type === -1) {
+      for (var i = 0; i < CELLS; i++) clearSet[i] = true;
+    } else {
+      for (i = 0; i < CELLS; i++)
+        if (game.board[i].tile && game.board[i].tile.type === other.type) clearSet[i] = true;
+      clearSet[a] = true; clearSet[b] = true;
+    }
+    spendMove(freeHand);
+    sndSpecial(); nativeVibrate(120);
+    await resolveWaves(clearSet);
+    game.lastSwap = [];
+    await finishTurn();
+    game.busy = false; renderAll();
+    return true;
+  }
+
+  swapTiles(game.board, a, b);
+  renderBoard();
+  var groups = findMatches();
+  if (!groups.length && !freeHand) {
+    if (HAS_DOM) { sndBad(); await sleep(170); }
+    swapTiles(game.board, a, b);
+    game.lastSwap = [];
+    renderBoard([a, b], "shake");
+    game.busy = false;
+    return false;
+  }
+  spendMove(freeHand);
+  if (groups.length) await resolveWaves(null);
+  game.lastSwap = [];
+  await finishTurn();
+  game.busy = false; renderAll();
+  return true;
+}
+function spendMove(freeHand){
+  if (freeHand) {
+    state.boosters.hand = Math.max(0, state.boosters.hand - 1);
+    game.boosterMode = null; save();
+    toast("دست آزاد استفاده شد؛ حرکتی کم نشد.");
+  } else if (game.mode === "level") {
+    game.moves = Math.max(0, game.moves - 1);
+  }
+  renderHUD(); renderBoosters();
+}
+
+/* ---------- تقویت‌کننده‌ها ---------- */
+async function useBoosterOnTile(kind, i){
+  if (game.busy || game.over) return;
+  if (state.boosters[kind] <= 0) { toast("این تقویت‌کننده تمام شده است؛ از فروشگاه بخر."); return; }
+  game.busy = true;
+  state.boosters[kind]--; save();
+  game.boosterMode = null; game.selected = -1;
+  var clearSet = {}; clearSet[i] = true;
+  if (kind === "hammer") {
+    /* چکش: حذف ساده، بدون فعال‌کردن ویژه؛ ولی به هدف خانه آسیب می‌زند */
+    var tile = game.board[i].tile;
+    if (tile) tile.special = null;
+    sndSpecial(); nativeVibrate(60);
+    await resolveWaves(clearSet);
+  } else { /* نشانه‌گیر: انفجار خانه و فعال‌شدن ویژه‌اش */
+    sndSpecial(); nativeVibrate(80);
+    await resolveWaves(clearSet);
+  }
+  await finishTurn();
+  game.busy = false; renderAll();
+}
+async function useInstantBooster(kind){
+  if (!game || game.busy || game.over) return;
+  if (state.boosters[kind] <= 0) { toast("این تقویت‌کننده تمام شده است؛ از فروشگاه بخر."); return; }
+  if (kind === "moves" && game.mode === "endless") {
+    toast("در حالت بی‌پایان حرکت نامحدود است."); return;
+  }
+  state.boosters[kind]--; save();
+  if (kind === "shuffle") {
+    game.busy = true;
+    shuffleBoard(); renderBoard();
+    toast("صفحه بر زده شد.");
+    game.busy = false;
+  } else if (kind === "moves") {
+    game.moves += 5;
+    toast("پنج حرکت اضافه شد.");
+  }
+  renderAll();
+}
+function armBooster(kind){
+  if (!game || game.busy || game.over) return;
+  if (state.boosters[kind] <= 0) { toast("این تقویت‌کننده تمام شده است؛ از فروشگاه بخر."); return; }
+  if (kind === "shuffle" || kind === "moves") { useInstantBooster(kind); return; }
+  game.boosterMode = (game.boosterMode === kind) ? null : kind;
+  game.selected = -1;
+  renderBoosters(); renderBoard();
+  var hints = {
+    hand:"دست آزاد فعال است: یک جابه‌جایی انجام بده؛ رایگان است و بدون جور شدن هم قبول می‌شود.",
+    target:"نشانه‌گیر فعال است: روی خانه‌ای که می‌خواهی منفجر شود بزن.",
+    hammer:"چکش فعال است: روی مهره‌ای که می‌خواهی حذف شود بزن."
+  };
+  if (HAS_DOM) $("boosterHint").textContent = game.boosterMode ? hints[kind] : "";
+}
+
+/* ---------- برد و باخت ---------- */
+async function winLevel(){
+  game.over = true;
+  var bonus = game.moves * 150;
+  if (bonus > 0) {
+    game.score += bonus; syncScoreObjective();
+    toast("پاداش حرکت‌های باقی‌مانده: " + toFa(bonus) + " امتیاز");
+    renderHUD();
+    if (HAS_DOM) await sleep(650);
+  }
+  var target = game.params.score;
+  var stars = game.score >= target * 1.6 ? 3 : (game.score >= target * 1.25 ? 2 : 1);
+  var reward = 30 + stars * 20 + game.params.chapter * 5;
+  state.coins += reward;
+  if (!state.stars[game.level] || state.stars[game.level] < stars)
+    state.stars[game.level] = stars;
+  if (state.unlockedLevel <= game.level) state.unlockedLevel = game.level + 1;
+
+  var chapterHtml = "";
+  if (game.level % 20 === 0) {
+    var chapterCoins = 150;
+    state.coins += chapterCoins;
+    var kinds = Object.keys(BOOSTERS), gifts = [], count = 2 + rnd(2);
+    for (var k = 0; k < count; k++) {
+      var kind = kinds[rnd(kinds.length)];
+      state.boosters[kind]++;
+      gifts.push(BOOSTERS[kind].name);
+    }
+    chapterHtml = "<br><b>جایزه پایان فصل " + toFa(game.params.chapter) + ":</b> " +
+      toFa(chapterCoins) + " سکه و تقویت‌کننده‌های «" + gifts.join("»، «") + "»";
+  }
+  save(); sndWin(); nativeVibrate(160);
+  var starHtml = "";
+  for (var s = 1; s <= 3; s++)
+    starHtml += s <= stars ? "★" : '<span class="off">★</span>';
+  showModal(
+    "<h2>آفرین! مرحله " + toFa(game.level) + " تمام شد</h2>" +
+    '<div class="bigstars">' + starHtml + "</div>" +
+    '<div class="body">امتیاز تو: <b>' + toFa(game.score) + "</b><br>" +
+    "جایزه: <b>" + toFa(reward) + " سکه</b>" + chapterHtml + "</div>",
+    [
+      {label:"مرحله بعد", cls:"green", fn:function(){ startLevel(game.level + 1); }},
+      {label:"خانه", cls:"ghost", fn:function(){ showScreen("home"); }}
+    ]);
+  renderAll();
+}
+function loseLevel(){
+  game.over = true;
+  sndBad(); nativeVibrate(120);
+  showModal(
+    "<h2>حرکت‌ها تمام شد!</h2>" +
+    '<div class="body">هدف‌های مرحله ' + toFa(game.level) +
+    " کامل نشد. یک بار دیگر تلاش کن؛ با تقویت‌کننده‌ها شانس بیشتری داری.</div>",
+    [
+      {label:"تلاش دوباره", cls:"green", fn:function(){ startLevel(game.level); }},
+      {label:"خانه", cls:"ghost", fn:function(){ showScreen("home"); }}
+    ]);
+}
+
+/* ---------- شروع بازی ---------- */
+function startLevel(level){
+  game = newGame("level", level);
+  initBoard();
+  showScreen("game");
+  renderAll();
+  toast("مرحله " + toFa(level) + " از فصل " + toFa(game.params.chapter) + " — موفق باشی!");
+}
+function startEndless(){
+  game = newGame("endless", 0);
+  initBoard();
+  showScreen("game");
+  renderAll();
+  toast("حالت بی‌پایان: بدون محدودیت حرکت، رکوردت را بشکن!");
+}
+
+/* ============================================================
+   نمایش (DOM)
+   ============================================================ */
+var currentScreen = "home";
+function showScreen(name){
+  if (!HAS_DOM) return;
+  currentScreen = name;
+  ["home","levels","game","shop"].forEach(function(s){
+    $("screen-" + s).classList.toggle("active", s === name);
+  });
+  if (name === "home") renderHome();
+  if (name === "levels") renderLevels();
+  if (name === "shop") renderShop();
+  window.scrollTo(0, 0);
+}
+function renderCoins(){
+  if (!HAS_DOM) return;
+  $("homeCoins").textContent = toFa(state.coins);
+  document.querySelectorAll(".coinsVal").forEach(function(el){
+    el.textContent = toFa(state.coins);
+  });
+}
+function renderHome(){
+  if (!HAS_DOM) return;
+  renderCoins();
+  $("btnSound").textContent = "صدا: " + (state.sound ? "روشن" : "خاموش");
+  var chapter = Math.ceil(state.unlockedLevel / 20);
+  var totalStars = Object.keys(state.stars).reduce(function(a,k){ return a + state.stars[k]; }, 0);
+  $("homeProgress").textContent =
+    "فصل " + toFa(chapter) + " • مرحله بعدی: " + toFa(state.unlockedLevel) +
+    " • ستاره‌ها: " + toFa(totalStars) +
+    (state.endlessBest ? " • رکورد بی‌پایان: " + toFa(state.endlessBest) : "");
+  $("btnContinue").textContent = "مرحله‌ای — ادامه از مرحله " + toFa(state.unlockedLevel);
+}
+function renderLevels(){
+  if (!HAS_DOM) return;
+  renderCoins();
+  var count = Math.max(40, Math.ceil((state.unlockedLevel + 20) / 20) * 20);
+  var html = "";
+  for (var lv = 1; lv <= count; lv++) {
+    var locked = lv > state.unlockedLevel;
+    var st = state.stars[lv] || 0;
+    var stars = "";
+    for (var s = 0; s < 3; s++) stars += s < st ? "★" : "☆";
+    html += '<button class="lvl' + (locked ? " locked" : "") +
+      (lv % 20 === 0 ? " chapterend" : "") + '" data-level="' + lv + '"' +
+      (locked ? " disabled" : "") + ">" +
+      (locked ? "قفل" : toFa(lv)) +
+      '<span class="stars">' + (locked ? "" : stars) + "</span></button>";
+  }
+  $("levelGrid").innerHTML = html;
+  $("levelGrid").querySelectorAll(".lvl:not(.locked)").forEach(function(btn){
+    btn.addEventListener("click", function(){ startLevel(+btn.dataset.level); });
+  });
+}
+function objectiveChip(o){
+  var done = o.have >= o.need;
+  var inner = "";
+  if (o.kind === "score") inner = "امتیاز " + toFa(Math.min(game.score, o.need)) + " از " + toFa(o.need);
+  else if (o.kind === "collect")
+    inner = '<img src="' + LEADERS[o.leader].img + '" alt="">' +
+      LEADERS[o.leader].name + " " + toFa(o.have) + " از " + toFa(o.need);
+  else
+    inner = svgIcon(o.targetKind) + TARGETS[o.targetKind].name + " " +
+      toFa(o.have) + " از " + toFa(o.need);
+  return '<span class="objchip' + (done ? " done" : "") + '">' + inner +
+    (done ? " ✓" : "") + "</span>";
+}
+function renderHUD(){
+  if (!HAS_DOM || !game) return;
+  renderCoins();
+  $("hudModeLab").textContent = game.mode === "endless" ? "حالت" : "مرحله";
+  $("hudLevel").textContent = game.mode === "endless" ? "بی‌پایان" : toFa(game.level);
+  $("hudMoves").textContent = game.mode === "endless" ? "∞" : toFa(game.moves);
+  $("hudMoves").style.color = (game.mode === "level" && game.moves <= 5) ? "#ff8fa3" : "";
+  $("hudScore").textContent = toFa(game.score);
+  var html;
+  if (game.mode === "endless") {
+    html = '<span class="objchip">امتیاز: ' + toFa(game.score) + "</span>" +
+           '<span class="objchip">بهترین رکورد: ' + toFa(Math.max(state.endlessBest, game.score)) + "</span>";
+  } else {
+    html = game.objectives.map(objectiveChip).join("");
+  }
+  $("objectives").innerHTML = html;
+}
+function renderBoard(clearingCells, extraClass){
+  if (!HAS_DOM || !game) return;
+  var clearing = {};
+  (clearingCells || []).forEach(function(i){ clearing[i] = true; });
+  var html = "";
+  for (var i = 0; i < CELLS; i++) {
+    var cell = game.board[i], tile = cell.tile;
+    var cls = "cell", style = "", inner = "";
+    if (tile && tile.type === -1) {
+      cls += " orb"; inner = svgIcon("un");
+    } else if (tile) {
+      style = ' style="background:' + LEADERS[tile.type].color + '"';
+      inner = '<img class="face" src="' + LEADERS[tile.type].img + '" alt="' +
+        LEADERS[tile.type].name + '" draggable="false">';
+      if (tile.special === "planeH" || tile.special === "planeV")
+        inner += '<span class="badge special">' + svgIcon("plane") + "</span>";
+      else if (tile.special === "missile")
+        inner += '<span class="badge special">' + svgIcon("missile") + "</span>";
+    } else {
+      style = ' style="background:rgba(255,255,255,.06)"';
+    }
+    if (cell.target)
+      inner += '<span class="badge target">' + svgIcon(cell.target.kind) +
+        '<span class="hp">' + toFa(cell.target.hp) + "</span></span>";
+    if (game.selected === i) cls += " selected";
+    if (game.hintCells.indexOf(i) >= 0) cls += " hint";
+    if (clearing[i]) cls += " " + (extraClass || "clearing");
+    html += '<div class="' + cls + '" data-i="' + i + '"' + style + ">" + inner + "</div>";
+  }
+  $("board").innerHTML = html;
+}
+function renderBoosters(){
+  if (!HAS_DOM) return;
+  var html = "";
+  Object.keys(BOOSTERS).forEach(function(kind){
+    var n = state.boosters[kind];
+    html += '<button class="booster' + (game && game.boosterMode === kind ? " armed" : "") +
+      (n <= 0 ? " empty" : "") + '" data-booster="' + kind + '">' +
+      '<span class="bcount">' + toFa(n) + "</span>" + svgIcon(kind) +
+      '<span class="bname">' + BOOSTERS[kind].name + "</span></button>";
+  });
+  $("boosterBar").innerHTML = html;
+  $("boosterBar").querySelectorAll(".booster").forEach(function(btn){
+    btn.addEventListener("click", function(){ armBooster(btn.dataset.booster); });
+  });
+  if (game && !game.boosterMode) $("boosterHint").textContent = "";
+}
+function renderShop(){
+  if (!HAS_DOM) return;
+  renderCoins();
+  var html = "";
+  Object.keys(BOOSTERS).forEach(function(kind){
+    var b = BOOSTERS[kind];
+    html += '<div class="shoprow">' + svgIcon(kind) +
+      '<div class="grow"><div class="sname">' + b.name +
+      ' <span class="muted">(داری: ' + toFa(state.boosters[kind]) + ")</span></div>" +
+      '<div class="sdesc">' + b.desc + "</div></div>" +
+      '<button class="buybtn" data-shop="' + kind + '">' + toFa(b.price) + " سکه</button></div>";
+  });
+  $("shopBoosters").innerHTML = html;
+  $("shopBoosters").querySelectorAll("[data-shop]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var kind = btn.dataset.shop, price = BOOSTERS[kind].price;
+      if (state.coins < price) { toast("سکه کافی نداری؛ با بردن مرحله‌ها سکه جمع کن."); sndBad(); return; }
+      state.coins -= price; state.boosters[kind]++; save();
+      beep(880, 0.15, "triangle");
+      toast("«" + BOOSTERS[kind].name + "» خریداری شد.");
+      renderShop();
+    });
+  });
+}
+function renderAll(){
+  if (!HAS_DOM) return;
+  renderCoins();
+  if (game) { renderHUD(); renderBoard(); renderBoosters(); }
+}
+
+/* ---------- مودال و پیام ---------- */
+var modalButtons = [];
+function showModal(html, buttons){
+  if (!HAS_DOM) return;
+  modalButtons = buttons || [];
+  var btnHtml = modalButtons.map(function(b, i){
+    return '<button class="btn ' + (b.cls || "") + '" data-modal="' + i + '">' + b.label + "</button>";
+  }).join("");
+  $("modal").innerHTML = html + btnHtml;
+  $("modalBack").classList.add("show");
+  $("modal").querySelectorAll("[data-modal]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      hideModal();
+      var b = modalButtons[+btn.dataset.modal];
+      if (b && b.fn) b.fn();
+    });
+  });
+}
+function hideModal(){ if (HAS_DOM) $("modalBack").classList.remove("show"); }
+var toastTimer = null;
+function toast(msg){
+  if (!HAS_DOM) return;
+  var el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+
+/* ---------- ورودی صفحه بازی: کلیک-کلیک و کشیدن ---------- */
+function onTapCell(i){
+  if (!game || game.busy || game.over) return;
+  if (game.boosterMode === "target" || game.boosterMode === "hammer") {
+    useBoosterOnTile(game.boosterMode, i);
+    return;
+  }
+  game.hintCells = [];
+  if (game.selected === -1) { game.selected = i; beep(660, 0.06); renderBoard(); return; }
+  if (game.selected === i) { game.selected = -1; renderBoard(); return; }
+  if (adjacent(game.selected, i)) { trySwap(game.selected, i); return; }
+  game.selected = i; renderBoard();
+}
+function initInput(){
+  var board = $("board"), downInfo = null;
+  board.addEventListener("pointerdown", function(e){
+    var cellEl = e.target.closest(".cell");
+    if (!cellEl) return;
+    downInfo = {i:+cellEl.dataset.i, x:e.clientX, y:e.clientY};
+    e.preventDefault();
+  });
+  board.addEventListener("pointerup", function(e){
+    if (!downInfo) return;
+    var dx = e.clientX - downInfo.x, dy = e.clientY - downInfo.y;
+    var from = downInfo.i;
+    downInfo = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) {
+      var r = rowOf(from), c = colOf(from), to = -1;
+      if (Math.abs(dx) > Math.abs(dy)) { if (dx > 0 && c < SIZE-1) to = from + 1; if (dx < 0 && c > 0) to = from - 1; }
+      else { if (dy > 0 && r < SIZE-1) to = from + SIZE; if (dy < 0 && r > 0) to = from - SIZE; }
+      if (to >= 0) {
+        if (game && (game.boosterMode === "target" || game.boosterMode === "hammer")) onTapCell(from);
+        else trySwap(from, to);
+      }
+      return;
+    }
+    var cellEl = e.target.closest(".cell");
+    onTapCell(cellEl ? +cellEl.dataset.i : from);
+  });
+  board.addEventListener("pointercancel", function(){ downInfo = null; });
+}
+
+/* ---------- راه‌اندازی ---------- */
+function checkMyketReward(){
+  if (state.myketRewardClaimed) return;
+  if (nativeInstaller() !== "ir.mservices.market") return;
+  state.myketRewardClaimed = true;
+  state.coins += 100;
+  Object.keys(BOOSTERS).forEach(function(k){ state.boosters[k]++; });
+  save();
+  showModal(
+    "<h2>پاداش نصب از مایکت</h2>" +
+    '<div class="body">ممنون که بازی را از مایکت نصب کردی!<br>' +
+    "<b>۱۰۰ سکه</b> و از هر تقویت‌کننده <b>یکی</b> به حسابت اضافه شد.</div>",
+    [{label:"عالیه، شروع کنیم", cls:"green", fn:function(){ renderHome(); }}]);
+}
+function init(){
+  if (!HAS_DOM) return;
+  $("homeLeaders").innerHTML = LEADERS.map(function(l){
+    return '<figure><img src="' + l.img + '" alt="' + l.name +
+      '" style="border-color:' + l.color + '"><figcaption>' + l.name + "</figcaption></figure>";
+  }).join("");
+  $("btnContinue").addEventListener("click", function(){ startLevel(state.unlockedLevel); });
+  $("btnLevels").addEventListener("click", function(){ showScreen("levels"); });
+  $("btnEndless").addEventListener("click", startEndless);
+  $("btnShop").addEventListener("click", function(){ showScreen("shop"); });
+  $("btnUpdate").addEventListener("click", nativeCheckUpdate);
+  $("btnSound").addEventListener("click", function(){
+    state.sound = !state.sound; save(); renderHome();
+    if (state.sound) beep(660, 0.1);
+  });
+  document.querySelectorAll("[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){ showScreen(btn.dataset.go); });
+  });
+  document.querySelectorAll("[data-buy]").forEach(function(btn){
+    btn.addEventListener("click", function(){ nativeBuy(btn.dataset.buy); });
+  });
+  $("btnHint").addEventListener("click", function(){
+    if (!game || game.busy || game.over) return;
+    var mv = findPossibleMove();
+    if (!mv) { toast("حرکت ممکنی نیست؛ صفحه را بر بزن."); return; }
+    game.hintCells = mv; game.selected = -1;
+    renderBoard(); beep(990, 0.1);
+    setTimeout(function(){ if (game) { game.hintCells = []; renderBoard(); } }, 1600);
+  });
+  $("btnRestart").addEventListener("click", function(){
+    if (!game) return;
+    if (game.mode === "endless") startEndless(); else startLevel(game.level);
+  });
+  $("btnQuit").addEventListener("click", function(){
+    if (game && game.mode === "endless") syncScoreObjective();
+    showScreen("home");
+  });
+  initInput();
+  renderHome();
+  checkMyketReward();
+}
+if (HAS_DOM) {
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", init);
+  else init();
+}
+
+/* دکمه برگشت اندروید: اول به خانه، در خانه خروج از برنامه */
+if (typeof window !== "undefined") {
+  window.onAndroidBack = function(){
+    if (currentScreen !== "home") { showScreen("home"); return true; }
+    return false;
+  };
+}
+
+/* خروجی برای تست منطق در Node */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    findMatches: findMatches, findPossibleMove: findPossibleMove,
+    levelParams: levelParams, planCreations: planCreations,
+    startLevel: startLevel, startEndless: startEndless,
+    trySwap: trySwap, resolveWaves: resolveWaves,
+    useBoosterOnTile: useBoosterOnTile,
+    getGame: function(){ return game; },
+    getState: function(){ return state; },
+    LEADERS: LEADERS, TARGETS: TARGETS
+  };
+}
+</script>
+</body>
+</html>

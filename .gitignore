@@ -1,0 +1,9 @@
+# کلید امضا هرگز وارد مخزن عمومی نمی‌شود
+*.keystore
+*.jks
+# خروجی ساخت
+*.apk
+android/build/
+# عکس‌ها و آیکن‌ها با اسکریپت ساخته می‌شوند
+android/assets/img/
+android/res/mipmap-*/
